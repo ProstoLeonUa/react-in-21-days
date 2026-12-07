@@ -1,0 +1,63 @@
+/* TaskStats (День 4): статистика задач під шапкою.
+   Три числа в ряд (всього, виконано, прогрес) і смуга прогресу на всю ширину під ними.
+   Усі значення обчислюються під час рендеру з tasks, у стані їх немає. */
+
+.task-stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: var(--space-3);
+	margin-bottom: var(--space-5);
+	padding: var(--space-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-sm);
+}
+
+/* одне число з підписом */
+.task-stats__item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-1);
+}
+
+.task-stats__value {
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--color-primary);
+}
+
+.task-stats__label {
+	font-size: 0.8125rem;
+	color: var(--color-text-muted);
+}
+
+/* смуга прогресу: нативний <progress>, перефарбований під тему.
+   grid-column: 1 / -1 — займає всі три колонки сітки */
+.task-stats__progress {
+	grid-column: 1 / -1;
+	width: 100%;
+	height: 8px;
+	border: none;
+	border-radius: 999px;
+	overflow: hidden;
+	appearance: none;
+	background: var(--color-border);
+}
+
+/* Chrome, Edge, Safari */
+.task-stats__progress::-webkit-progress-bar {
+	background: var(--color-border);
+}
+
+.task-stats__progress::-webkit-progress-value {
+	background: var(--color-success);
+	transition: width 0.2s;
+}
+
+/* Firefox */
+.task-stats__progress::-moz-progress-bar {
+	background: var(--color-success);
+}

@@ -1,0 +1,5 @@
+[
+	{ "title": "Налаштувати ESLint і Prettier", "priority": "medium" },
+	{ "title": "Зверстати сторінку входу", "priority": "high" },
+	{ "title": "Додати темну тему", "priority": "low" }
+]

@@ -1,0 +1,51 @@
+/* TaskTemplates (День 5): шаблони задач, що завантажуються через fetch з public/templates/*.json */
+
+.task-templates {
+	margin-top: var(--space-6);
+	padding: var(--space-4) var(--space-5);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+}
+
+.task-templates__title {
+	margin-bottom: var(--space-3);
+	font-size: 1.125rem;
+}
+
+/* кнопки категорій у ряд */
+.task-templates__categories {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin-bottom: var(--space-4);
+}
+
+/* «Завантаження…» і текст помилки */
+.task-templates__message {
+	color: var(--color-text-muted);
+}
+
+.task-templates__message--error {
+	color: var(--color-danger);
+}
+
+.task-templates__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+/* один шаблон: назва розтягується, бейдж і кнопка справа */
+.task-templates__item {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+}
+
+.task-templates__item-title {
+	flex: 1;
+}

@@ -1,0 +1,85 @@
+/* Modal (День 3): напівпрозорий фон на весь екран + вікно по центру.
+   День 6: рендериться через портал у document.body, закривається по Escape,
+   при відкритті фокус переходить на саме вікно (.modal з tabIndex={-1}). */
+
+/* фон: накриває всю сторінку і центрує вікно */
+.modal-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-4);
+	background: rgb(15 18 24 / 55%);
+}
+
+/* саме вікно */
+.modal {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 480px;
+	max-height: calc(100vh - 2 * var(--space-4));
+	overflow: auto;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-md);
+}
+
+/* День 6: вікно отримує фокус програмно (focus() при відкритті).
+   Рамку фокусу на всьому вікні не малюємо: це не інтерактивний елемент,
+   а точка старту для Tab. Кнопки й поля всередині підсвічуються як і раніше. */
+.modal:focus {
+	outline: none;
+}
+
+/* шапка: заголовок зліва, хрестик справа */
+.modal__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.modal__title {
+	font-size: 1.125rem;
+}
+
+.modal__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	font-size: 1.25rem;
+	line-height: 1;
+	color: var(--color-text-muted);
+	cursor: pointer;
+}
+
+.modal__close:hover {
+	background: var(--color-bg);
+	color: var(--color-text);
+}
+
+/* вміст (children) */
+.modal__body {
+	padding: var(--space-5);
+}
+
+/* підвал (prop footer): елементи по краях */
+.modal__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	padding: var(--space-3) var(--space-5);
+	border-top: 1px solid var(--color-border);
+}

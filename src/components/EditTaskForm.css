@@ -1,0 +1,30 @@
+/* EditTaskForm (День 3): форма редагування в модальному вікні.
+   Поля одне під одним (класи .field, .field__label, .input — з global.css), кнопки справа внизу. */
+.edit-task-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.edit-task-form__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--space-2);
+}
+
+/* День 4: рядок статусу над полями («Статус: в роботі / виконано»).
+   Значення береться прямо з prop task, а не зі стану форми. */
+.edit-task-form__status {
+	font-size: 0.875rem;
+	color: var(--color-text-muted);
+}
+
+.edit-task-form__status-value {
+	font-weight: 600;
+	color: var(--color-warning);
+}
+
+/* модифікатор: задача виконана */
+.edit-task-form__status-value--done {
+	color: var(--color-success);
+}

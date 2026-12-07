@@ -1,0 +1,25 @@
+/* Стилі App.
+   День 3: стилі форми переїхали в components/TaskForm.css, фільтрів — у components/TaskFilters.css.
+   Тут лишилась тільки панель над списком, бо її розмітка досі живе в App. */
+
+/* панель над списком: фільтри зліва, кнопка демо-задач справа */
+.app-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	margin-bottom: var(--space-4);
+}
+
+/* День 5: група кнопок справа в панелі («Скинути до початкових», «Додати 3 демо-задачі», «+ Нова задача») */
+.app-toolbar__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+/* День 5: форма додавання тепер живе в модалці, зовнішній відступ там не потрібен */
+.modal__body .task-form {
+	margin-bottom: 0;
+}

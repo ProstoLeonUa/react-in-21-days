@@ -1,0 +1,52 @@
+/* Header. День 7: заголовок і підзаголовок зліва (.app-header__text), індикатор мережі справа (.app-header__status) */
+
+.app-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-4);
+	margin-bottom: var(--space-5);
+	padding-bottom: var(--space-4);
+	border-bottom: 1px solid var(--color-border);
+}
+
+/* обгортка заголовка і підзаголовка: може стискатися, щоб довгий текст переносився, а не виштовхував бейдж */
+.app-header__text {
+	min-width: 0;
+}
+
+.app-header__title {
+	color: var(--color-primary);
+}
+
+.app-header__subtitle {
+	margin-top: var(--space-1);
+	color: var(--color-text-muted);
+}
+
+/* live-регіон: завжди в DOM (порожній, коли онлайн), щоб скрінрідер оголосив появу «Офлайн» */
+.app-header__status {
+	flex-shrink: 0;
+}
+
+/* бейдж «Офлайн» */
+.app-header__offline {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-1) var(--space-3);
+	border: 1px solid var(--color-warning);
+	border-radius: 999px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--color-warning);
+}
+
+/* крапка-індикатор перед текстом */
+.app-header__offline::before {
+	content: '';
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--color-warning);
+}

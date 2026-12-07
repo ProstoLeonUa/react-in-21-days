@@ -1,0 +1,4 @@
+[
+	{ "title": "Описати REST-ендпоінти задач", "priority": "high" },
+	{ "title": "Додати валідацію запитів", "priority": "medium" }
+]

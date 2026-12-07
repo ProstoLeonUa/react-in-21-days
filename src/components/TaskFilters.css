@@ -1,0 +1,5 @@
+/* TaskFilters (День 3): група кнопок фільтра. Переїхала сюди з App.css. */
+.task-filters {
+	display: flex;
+	gap: var(--space-2);
+}

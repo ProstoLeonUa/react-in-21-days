@@ -1,0 +1,15 @@
+/* TaskForm (День 3): форма додавання задачі. Переїхала сюди з App.css.
+   Поле назви розтягується, select і кнопка мають свою ширину. */
+.task-form {
+	display: flex;
+	gap: var(--space-2);
+	margin-bottom: var(--space-4);
+}
+
+.task-form__title {
+	flex: 1;
+}
+
+.task-form__priority {
+	width: auto;
+}

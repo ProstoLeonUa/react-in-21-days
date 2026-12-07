@@ -1,0 +1,56 @@
+.task-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+
+/* flex: 1 — назва займає вільне місце і відштовхує мітку пріоритету й кнопку праворуч */
+.task-card__title {
+	flex: 1;
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+/* День 2: чекбокс «виконано» */
+.task-card__checkbox {
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	accent-color: var(--color-primary);
+	cursor: pointer;
+}
+
+/* виконана задача */
+.task-done {
+	color: var(--color-text-muted);
+	text-decoration: line-through;
+}
+
+.task-card__assignee {
+	margin-top: var(--space-2);
+	font-size: 0.875rem;
+	color: var(--color-text-muted);
+}
+
+/* пріоритет: базовий клас .priority + модифікатор .priority-{low|medium|high} */
+.priority {
+	padding: 2px var(--space-2);
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: var(--color-bg);
+}
+
+.priority-high {
+	background: var(--color-danger);
+}
+
+.priority-medium {
+	background: var(--color-warning);
+}
+
+.priority-low {
+	background: var(--color-success);
+}
