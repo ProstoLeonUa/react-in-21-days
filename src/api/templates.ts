@@ -13,7 +13,7 @@ export const fetchTemplates = async (
 	signal: AbortSignal,
 ): Promise<NewTask[]> => {
 	await new Promise((resolve) => setTimeout(resolve, TEMPLATE_DELAYS[category]))
-	const response = await fetch(`/templates/${category}.json`, { signal })
+	const response = await fetch(`${import.meta.env.BASE_URL}templates/${category}.json`, { signal })
 	if (!response.ok) throw new Error(`HTTP ${String(response.status)}`)
 	const data: unknown = await response.json()
 	if (Array.isArray(data) && data.every(isNewTask)) return data
