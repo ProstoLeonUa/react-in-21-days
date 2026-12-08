@@ -8,7 +8,7 @@
 Що вже є в TaskFlow: увесь стан і вся розмітка (форма, фільтри, список) живуть в одному `App`, і він «розпух». Сьогодні розбиваємо його на компоненти, вирішуємо, де має жити кожен шматок стану, робимо універсальні `Button` і `Modal` і додаємо редагування задачі в модальному вікні з правильним скиданням форми.
 
 1. Односпрямований потік даних, підйом стану (lifting state up), єдине джерело правди, callback-props
-2. `children` і JSX у props: заміна слотів Vue
+2. `children` і JSX у props: компоненти-рамки
 3. Prop drilling: що це і чому це проблема
 4. Керовані й некеровані компоненти як API компонента (`value` + `onChange` проти `defaultValue`)
 5. Збереження і скидання стану: стан прив'язаний до позиції в дереві; `key` для скидання
@@ -31,7 +31,6 @@
 **TypeScript:** необов'язкові властивості: https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties ; типи функцій: https://www.typescriptlang.org/docs/handbook/2/functions.html#function-type-expressions
 **Доступність (MDN):** роль `dialog`: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/dialog_role ; `aria-pressed`: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-pressed ; `Event.currentTarget`: https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget
 **ESLint-правило, яке сьогодні спрацює:** https://typescript-eslint.io/rules/restrict-template-expressions
-**Vue 2 для порівняння:** слоти: https://v2.vuejs.org/v2/guide/components-slots.html ; власні події, `.sync` і `v-model` на компоненті: https://v2.vuejs.org/v2/guide/components-custom-events.html ; `key` для перевикористовуваних елементів: https://v2.vuejs.org/v2/guide/conditional.html#Controlling-Reusable-Elements-with-key ; `provide` / `inject`: https://v2.vuejs.org/v2/api/#provide-inject
 
 ---
 
@@ -105,24 +104,11 @@ export function CommentForm({ onAdd }: CommentFormProps) {
 ### 1.5. Єдине джерело правди
 Для кожного шматка стану є **один** компонент, який ним володіє. Інші отримують його через props. Якщо те саме значення лежить у двох `useState` (у батька і копія в дитини), рано чи пізно вони розійдуться.
 
-### Vue 2 → React
-```vue
-<!-- Vue 2: дитина -->
-<button @click="$emit('delete', user.id)">×</button>
-<!-- батько -->
-<UserRow :user="user" @delete="removeUser" />
-```
-```tsx
-// React: дитина
-<button type="button" onClick={() => { onDelete(user.id) }}>×</button>
-// батько
-<UserRow user={user} onDelete={removeUser} />
-```
+### Модель мислення
+У React немає системи подій компонентів: «подія» — це **звичайна функція в props**, яку дитина викликає. Тому її можна типізувати, перевірити на `undefined`, передати далі, а TS перевіряє і назву, і аргументи.
 
-**Різниця в моделі мислення.** У Vue є **система подій компонентів**: дитина «випромінює» подію з назвою, батько її слухає. У React подій компонентів немає: «подія» — це **звичайна функція в props**, яку дитина викликає. Тому її можна типізувати, перевірити на `undefined`, передати далі, і TS перевіряє і назву, і аргументи.
-
-### Пастки Vue-розробника
-**1. Змінювати props.** У Vue 2 мутація об'єкта з props «працювала» (Vue лише попереджав про перезапис самого prop). У React це мутація чужого стану, і екран не оновиться.
+### Типові пастки
+**1. Змінювати props.** Мутація об'єкта з props — це мутація чужого стану: власник про неї не дізнається, і екран не оновиться.
 ```tsx
 user.name = name                     // ❌ змінюємо об'єкт батька на місці
 onRename(user.id, name)              // ✅ просимо батька
@@ -134,10 +120,10 @@ onRename(user.id, name)              // ✅ просимо батька
 
 ---
 
-## 2. `children` і JSX у props: замість слотів
+## 2. `children` і JSX у props: компоненти-рамки
 
 ### 2.1. Ідея
-У Vue вміст між тегами компонента потрапляє в `<slot>`. У React він потрапляє в **prop `children`**. JSX — це звичайне значення (об'єкт), тому його можна передати **в будь-якому prop**, не лише в `children`. Так у React роблять і default slot, і named slots.
+Вміст між тегами компонента потрапляє в **prop `children`**. JSX — це звичайне значення (об'єкт), тому його можна передати **в будь-якому prop**, не лише в `children`. Так у React роблять і основну область вмісту, і додаткові іменовані області.
 
 Тип для вмісту — `ReactNode`: рядок, число, JSX-елемент, масив, `null`, `undefined`, `boolean`. Імпорт через `import type { ReactNode } from 'react'`.
 
@@ -161,7 +147,7 @@ export function Panel({ title, children }: PanelProps) {
 <Panel title="Профіль"><p>Олена, Київ</p></Panel>
 ```
 
-**b) Named slots → окремі props типу `ReactNode`:**
+**b) Кілька областей вмісту → окремі props типу `ReactNode`:**
 ```tsx
 interface PageLayoutProps {
   sidebar: ReactNode
@@ -182,7 +168,7 @@ export function PageLayout({ sidebar, children }: PageLayoutProps) {
 </PageLayout>
 ```
 
-**c) Необов'язковий «слот»:** prop `?: ReactNode` і умова показу обгортки.
+**c) Необов'язкова область вмісту:** prop `?: ReactNode` і умова показу обгортки.
 ```tsx
 interface CardProps {
   children: ReactNode
@@ -205,7 +191,7 @@ export function InfoCard({ children, footer }: CardProps) {
 ```
 Чому `footer !== undefined`, а не `footer &&`: `ReactNode` може бути числом `0`, а `0 && ...` рендерить `0` (пастка з Дня 2, правило `react-x/no-leaked-conditional-rendering`). Явне порівняння завжди дає `boolean`.
 
-**d) Scoped slot → функція в props (render prop).** Коли батьку потрібні дані дитини, щоб намалювати вміст: `renderItem={(product) => <b>{product.name}</b>}`. Детально на Дні 10.
+**d) Вміст, якому потрібні дані дитини → функція в props (render prop).** Коли батьку потрібні дані дитини, щоб намалювати вміст: `renderItem={(product) => <b>{product.name}</b>}`. Детально на Дні 10.
 
 ### 2.3. Коли що обирати
 - Компонент — **обгортка** (картка, модалка, layout) і не знає, що в нього вкладуть → `children`.
@@ -213,33 +199,17 @@ export function InfoCard({ children, footer }: CardProps) {
 - Вміст залежить від даних дитини → render prop (День 10).
 - Вміст — **простий рядок** (заголовок) → краще `title: string`, ніж `ReactNode`: тип точніший, і компонент може використати його в `aria-label` чи `<title>`.
 
-### Vue 2 → React
-```vue
-<!-- Vue 2 -->
-<InfoCard>
-  Видалити товар?
-  <template v-slot:footer><button>Так</button></template>
-</InfoCard>
-<!-- всередині InfoCard -->
-<div><slot /></div>
-<div v-if="$slots.footer"><slot name="footer" /></div>
-```
-```tsx
-// React
-<InfoCard footer={<button type="button">Так</button>}>Видалити товар?</InfoCard>
-// всередині: {children} і {footer !== undefined && <div>{footer}</div>}
-```
+### Модель мислення
+«Слот» у React — це **просто prop**, у якому лежить значення-JSX: `children` або іменований prop на зразок `footer`. Жодної спеціальної механіки: усе, що вмієш з props (типізувати, перевіряти, передавати далі), працює і тут.
 
-**Різниця в мисленні.** Слот у Vue — окрема конструкція шаблону. У React «слот» — це **просто prop**, у якому лежить значення-JSX. Жодної спеціальної механіки: усе, що вмієш з props (типізувати, перевіряти, передавати далі), працює і тут.
-
-### Пастки Vue-розробника
+### Типові пастки
 **1. Передати компонент замість елемента.**
 ```tsx
 <PageLayout sidebar={UserMenu}>...</PageLayout>       // ❌ функція-компонент, а не JSX: TS не пропустить
 <PageLayout sidebar={<UserMenu />}>...</PageLayout>   // ✅ елемент
 ```
 **2. `{footer && ...}` замість явного порівняння** — див. 2.2c.
-**3. Шукати `this.$slots`.** Перевірка «чи передали слот» — це звичайна перевірка prop на `undefined`.
+**3. Шукати спеціальний API «чи передали вміст».** Його немає: це звичайна перевірка prop на `undefined`.
 
 Документація: https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children , https://react.dev/learn/typescript#typing-children
 
@@ -276,10 +246,9 @@ export function InfoCard({ children, footer }: CardProps) {
 ```
 **2. Context (День 8)** — для даних, потрібних глибоко і багатьом (тема, поточний користувач, список задач).
 
-### Vue 2 → React
-Те саме явище у Vue: `props` вниз і `$emit` вгору через кожен рівень. Розв'язок у Vue — `provide` / `inject` (у React — Context) або Vuex.
+Як це розв'язують у React: композиція через `children` (часто цього досить), Context (День 8) або зовнішній стор (Дні 17–18).
 
-### Пастка Vue-розробника
+### Типова пастка
 Одразу тягнути «глобальний стор» на кожні два рівні. У React спершу дивляться, чи не розв'язує проблему композиція (`children`), і лише потім Context чи стор.
 
 Документація: https://react.dev/learn/passing-data-deeply-with-context#the-problem-with-passing-props
@@ -360,22 +329,11 @@ export function ProfileForm({ user }: ProfileFormProps) {
 - значення **не треба редагувати** → не клади його в стан, використовуй prop напряму (`<h2>{user.name}</h2>`); копія props у стані — антипатерн (react.dev: *Choosing the State Structure*, «Don't mirror props in state»);
 - це **чернетка для редагування**, і при зміні сутності вона має почати з нуля → скинь стан через `key` (розділ 5).
 
-### Vue 2 → React
-```vue
-<!-- Vue 2: v-model на компоненті = prop value + подія input -->
-<SizePicker v-model="size" />
-<!-- .sync = prop + подія update:prop -->
-<Drawer :open.sync="isOpen" />
-```
-```tsx
-// React: те саме, записане явно
-<SizePicker value={size} onChange={setSize} />
-<Drawer open={isOpen} onOpenChange={setIsOpen} />
-```
-**Різниця в мисленні.** `v-model` і `.sync` у Vue — синтаксичний цукор над «prop + подія». У React цукру немає: ти завжди бачиш пару `value` / `onChange`. Ідея та сама: дані у власника, дитина лише просить їх змінити.
+### Модель мислення
+У React немає синтаксичного цукру для двостороннього зв'язку з компонентом: ти завжди бачиш пару `value` / `onChange` (або `open` / `onOpenChange`). Дані у власника, дитина лише просить їх змінити.
 
-### Пастки Vue-розробника
-**1. Чекати, що `useState(prop)` «стежить» за prop.** У Vue ти б написав `watch: { user() { this.name = this.user.name } }`. У React рука тягнеться до `useEffect`:
+### Типові пастки
+**1. Чекати, що `useState(prop)` «стежить» за prop.** Рука тягнеться синхронізувати стан з prop через `useEffect`:
 ```tsx
 useEffect(() => { setName(user.name) }, [user])   // ❌ зайвий рендер зі старим значенням, легко зламати
 <ProfileForm key={user.id} user={user} />          // ✅ новий user → нова форма з нуля (розділ 5)
@@ -455,25 +413,12 @@ useEffect(() => {
 ### 5.5. Як побачити позиції
 React DevTools → Components: дерево там і є «позиції». Якщо компонент зник з дерева і з'явився знову (або змінив `key`), його hooks у DevTools починаються з початкових значень.
 
-### Vue 2 → React
-```vue
-<!-- Vue 2: v-if / v-else з тим самим типом перевикористовує елемент -->
-<input v-if="loginType === 'username'" placeholder="Логін" />
-<input v-else placeholder="Email" />          <!-- введений текст лишиться! -->
-<input v-else key="email" placeholder="Email" />  <!-- з key — новий елемент -->
+### Модель мислення
+У React `key` — **основний, рекомендований** спосіб скинути стан компонента, а «стежити за prop і переписувати стан в ефекті» вважається антипатерном. Стан живе не у функції компонента, а в React, прив'язаний до позиції в дереві; функція лише читає його на кожному рендері.
 
-<!-- :key на компоненті, щоб пересоздати його -->
-<ChatPanel :key="contact.id" :contact="contact" />
-```
-```tsx
-// React: та сама ідея, той самий інструмент
-<Chat key={contact.id} contact={contact} />
-```
-**Різниця в мисленні.** У Vue `:key` для пересоздання — рідкісний трюк, бо зазвичай пишуть `watch`. У React `key` — **основний, рекомендований** спосіб скинути стан, а «стежити за prop і переписувати стан» вважається антипатерном. Друга відмінність: у Vue стан живе в екземплярі компонента (`this`), у React — у React, прив'язаний до позиції, а функція компонента лише читає його на кожному рендері.
-
-### Пастки Vue-розробника
+### Типові пастки
 **1. Чекати скидання стану, бо «це вже інший об'єкт у props».** Ні: та сама позиція + той самий тип = той самий стан (5.2a, 5.2c).
-**2. `watch` → `useEffect` для скидання.** Див. 5.4. Правильно: `key`.
+**2. `useEffect` для скидання стану при зміні prop.** Див. 5.4. Правильно: `key`.
 **3. Випадковий ключ.**
 ```tsx
 <Chat key={Math.random()} contact={contact} />    // ❌ скидання на КОЖНОМУ рендері: текст зникає з кожною клавішею
@@ -519,7 +464,7 @@ export function Badge({ children, tone = 'neutral', outlined = false }: BadgePro
 **Числа в шаблонних рядках.** У нашому strict-конфігу ESLint `@typescript-eslint/restrict-template-expressions` забороняє `` `#${id}` ``, якщо `id: number` (`allowNumber: false`). Перетворюй явно: `` `Замовлення #${String(order.id)}` ``.
 
 ### 6.3. Нативні атрибути не прокидаються самі
-У Vue 2 атрибути, яких немає в `props` (`aria-label`, `title`), падають на корінь через `$attrs` автоматично. У React компонент отримує **тільки** те, що описано в його props, і передає в DOM лише те, що ти явно написав.
+Компонент отримує **тільки** те, що описано в його props, і передає в DOM лише те, що ти явно написав. Атрибути на зразок `aria-label` чи `title` самі на корінь не потрапляють.
 ```tsx
 interface IconButtonProps {
   icon: ReactNode
@@ -564,20 +509,10 @@ export function IconButton({ icon, label, onClick }: IconButtonProps) {
 
 **Чого поки немає** (День 6): рендер через портал у `document.body`, закриття по `Escape`, утримання й повернення фокусу. Тому сьогоднішня модалка — навчальна версія.
 
-### Vue 2 → React
-```vue
-<!-- Vue 2 + Vuetify: бібліотечні компоненти -->
-<v-btn color="primary" small @click="save">Зберегти</v-btn>
-<v-dialog v-model="isOpen"><v-card>...</v-card></v-dialog>
-```
-```tsx
-// React: свої компоненти (з Дня 11 — shadcn/ui, але це теж ваш код)
-<Button variant="primary" size="sm" onClick={save}>Зберегти</Button>
-{isOpen && <Modal title="..." onClose={close}>...</Modal>}
-```
-**Різниця в мисленні.** У Vue `v-dialog` з `v-model` зазвичай **завжди змонтований** і ховається; його стан живе між відкриттями. У React з умовним рендером модалка **розмонтовується** при закритті, і це зручно: форма всередині щоразу чиста без жодного коду скидання.
+### Модель мислення
+З умовним рендером (`{isOpen && <Modal … />}`) модалка **розмонтовується** при закритті, і це зручно: форма всередині щоразу чиста без жодного коду скидання. З Дня 11 ці компоненти замінить shadcn/ui, але це теж буде ваш код, а не залежність.
 
-### Пастки Vue-розробника
+### Типові пастки
 **1. `<button>` без `type` всередині форми** — це `submit`. Універсальна `Button` має за замовчуванням `type="button"`, а `submit` вмикати явно.
 **2. Чекати `$attrs`:** передав `<Button title="...">`, а TS свариться, що такого prop немає. Опиши prop явно (або День 10: `...rest`).
 **3. Класи з `undefined`:** `` className={`btn btn--${variant}`} `` при `variant = undefined` дає `"btn btn--undefined"`. Задай значення за замовчуванням або додавай клас за умовою.
@@ -586,17 +521,15 @@ export function IconButton({ icon, label, onClick }: IconButtonProps) {
 
 ---
 
-## Підсумок: Vue 2 → React
-| Vue 2 | React |
+## Підсумок
+| Що потрібно | Як у React |
 |---|---|
-| `$emit('save', data)` / `@save="fn"` | виклик `onSave(data)` / `onSave={fn}` |
-| `<slot />` | `{children}`, тип `ReactNode` |
-| `<slot name="footer" />` + `v-slot:footer` | prop `footer: ReactNode` + `footer={<... />}` |
-| `v-if="$slots.footer"` | `footer !== undefined && ...` |
-| `v-model` на компоненті | `value` + `onChange` |
-| `:open.sync` | `open` + `onOpenChange` |
-| `data()` з `this.initialName` (не стежить за prop) | `useState(initialName)` — те саме: тільки початкове |
-| `watch` prop → переписати `data` | `key` на компоненті |
-| `:key` для пересоздання | `key` (основний інструмент, не трюк) |
-| `$attrs` | явні props (День 10: `...rest`) |
-| `provide` / `inject` | Context (День 8) |
+| повідомити батька | виклик `onSave(data)` / передача `onSave={fn}` |
+| вміст між тегами компонента | `{children}`, тип `ReactNode` |
+| іменована область для вмісту | prop `footer: ReactNode` + `footer={<... />}` |
+| перевірити, чи передали вміст | `footer !== undefined && ...` |
+| керований компонент | `value` + `onChange`; `open` + `onOpenChange` |
+| початкове значення з prop | `useState(initialName)` — береться тільки на першому рендері |
+| скинути стан при зміні сутності | `key` на компоненті (основний інструмент) |
+| атрибути, яких немає в props | явні props (День 10: `...rest`) |
+| дані для глибокого дерева | Context (День 8) |

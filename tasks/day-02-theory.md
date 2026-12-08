@@ -35,7 +35,6 @@
 **TypeScript:** type predicates (`value is X`): https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates ; `Pick` / `Omit`: https://www.typescriptlang.org/docs/handbook/utility-types.html
 **MDN:** спливання подій: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling ; `Array.prototype.toSorted`: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted ; `Event.preventDefault`: https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault
 **ESLint-правила, які сьогодні спрацюють:** https://typescript-eslint.io/rules/no-confusing-void-expression , https://typescript-eslint.io/rules/no-deprecated , https://eslint-react.xyz/docs/rules/no-leaked-conditional-rendering , https://eslint-react.xyz/docs/rules/no-array-index-key
-**Vue 2 для порівняння:** реактивність і її обмеження: https://v2.vuejs.org/v2/guide/reactivity.html ; масиви: https://v2.vuejs.org/v2/guide/list.html#Array-Change-Detection ; події й модифікатори: https://v2.vuejs.org/v2/guide/events.html ; `v-model`: https://v2.vuejs.org/v2/guide/forms.html
 
 ---
 
@@ -120,24 +119,12 @@ const canCheckout = visibleProducts.length > 0       // теж похідне, �
 // ❌ const [visibleProducts, setVisibleProducts] = useState(...)
 //    тепер його треба оновлювати вручну при кожній зміні products і onlyInStock — і колись забудеш
 ```
-Це аналог `computed` у Vue, тільки без кешування: просто вираз. Детально правила структури стану на Дні 4.
+Це похідне значення: просто вираз у тілі компонента, без кешування. Детально правила структури стану на Дні 4.
 
-### Vue 2 → React
-```js
-// Vue 2
-data() { return { count: 0, user: null } },
-methods: { inc() { this.count++ } }
-```
-```tsx
-// React
-const [count, setCount] = useState(0)
-const [user, setUser] = useState<User | null>(null)
-function inc() { setCount(count + 1) }
-```
+### Модель мислення
+Стан у React — **незмінне значення**, яке ти **замінюєш** через сеттер. React не перехоплює запис у змінну: після виклику сеттера він заново викликає функцію компонента й порівнює новий результат з попереднім.
 
-**Різниця в моделі мислення.** У Vue `data` — це реактивний об'єкт: ти **змінюєш** його поле, Vue перехоплює запис через getter/setter і сам вирішує, що перемалювати. У React стан — **незмінне значення**, яке ти **замінюєш** через сеттер, а React заново викликає функцію компонента й порівнює результат.
-
-### Пастки Vue-розробника
+### Типові пастки
 **1. Присвоєння замість сеттера.**
 ```tsx
 count = count + 1           // ❌ TS: count — const; навіть з let React нічого не дізнається
@@ -148,7 +135,7 @@ setCount(count + 1)         // ✅
 if (isAdmin) { const [x, setX] = useState(0) }   // ❌
 const [x, setX] = useState(0)                    // ✅ на верхньому рівні компонента
 ```
-**3. Копія даних у стані «про запас».** Звичка з Vue класти в `data` все підряд, включно з відфільтрованими списками. У React це дубль, який розсинхронізується (див. 1.4).
+**3. Копія даних у стані «про запас».** Класти в стан усе підряд, включно з відфільтрованими списками. Це дубль, який розсинхронізується (див. 1.4).
 
 Документація: https://react.dev/learn/state-a-components-memory , https://react.dev/reference/react/useState
 
@@ -195,20 +182,10 @@ function handleAddToCart(product: Product) {
 }
 ```
 
-### Vue 2 → React
-```js
-// Vue 2
-this.count++
-console.log(this.count)    // 1 — дані змінились одразу (DOM оновиться пізніше, після $nextTick)
-```
-```tsx
-// React
-setCount(count + 1)
-console.log(count)         // 0 — нове значення буде лише в наступному рендері
-```
-**Різниця в мисленні.** У Vue одна жива змінна, яку всі бачать змінену одразу. У React кожен рендер має **свою копію** стану, і обробник назавжди прив'язаний до копії того рендеру, в якому його створено.
+### Модель мислення
+Кожен рендер має **свою копію** стану, і обробник назавжди прив'язаний до копії того рендеру, в якому його створено. Нове значення з'явиться лише в наступному рендері.
 
-### Пастка Vue-розробника
+### Типова пастка
 Логіка «встав значення і одразу прочитай його»:
 ```tsx
 setQuery(newQuery)
@@ -276,10 +253,10 @@ function handleImport() {
 
 **Оновлювач має бути чистим.** Без побічних ефектів (запитів, `console.log` з логікою, мутацій зовнішніх змінних): у `StrictMode` React навмисно викликає його двічі, щоб виявити домішки.
 
-### Vue 2 → React
-У Vue прямого аналога немає, бо проблеми немає: `this.count++` тричі одразу змінює дані тричі. Vue теж батчить, але **оновлення DOM**, а не дані. У React батчиться саме **стан**: дані до кінця обробника не змінюються.
+### Модель мислення
+React батчить саме **стан**: дані до кінця обробника не змінюються, а всі виклики сеттерів стають у чергу й обробляються перед наступним рендером.
 
-### Пастка Vue-розробника
+### Типова пастка
 Думати, що `setX` — це «присвоєння, яке ще й перемальовує». Насправді це **замовлення на майбутнє**. Якщо оновлень кілька і вони залежать від попереднього значення, пиши `setX(prev => ...)`.
 
 Документація: https://react.dev/learn/queueing-a-series-of-state-updates
@@ -342,22 +319,10 @@ const sorted = products.toSorted((a, b) => a.name.localeCompare(b.name))
 ```
 Зверни увагу на `map`: `p.inStock = !p.inStock; return p` — теж мутація, хоч і всередині `map`. Новий об'єкт через spread обов'язковий.
 
-### Vue 2 → React
-```js
-// Vue 2: мутація — це і є спосіб оновлення
-this.products.push(product)
-this.products.splice(i, 1)
-this.$set(this.products, i, newProduct)   // обхід обмеження реактивності для arr[i] = x
-```
-```tsx
-// React: тільки заміна
-setProducts(prev => [...prev, product])
-setProducts(prev => prev.filter(p => p.id !== id))
-setProducts(prev => prev.map(p => (p.id === id ? newProduct : p)))
-```
-**Різниця в мисленні.** Vue 2 обгортає масиви й об'єкти, перехоплює `push` і запис у поля, тому мутація = оновлення (крім відомих винятків, для яких є `Vue.set`). React нічого не перехоплює: він бачить лише те, що ти передав у сеттер, і порівнює посилання.
+### Модель мислення
+React нічого не перехоплює: він бачить лише те, що ти передав у сеттер, і порівнює посилання (`Object.is`). Мутація зберігає те саме посилання, тому для React «нічого не змінилось».
 
-### Пастки Vue-розробника
+### Типові пастки
 **1. `push` / `splice` за звичкою.** Див. 4.1. Симптом: дані «змінились» (видно в `console.log`), а екран ні.
 
 **2. `sort()` під час рендеру.**
@@ -468,20 +433,11 @@ export function ReviewItem({ review, onDelete }: ReviewItemProps) {
 <ReviewItem review={r} onDelete={handleDeleteReview} />
 ```
 
-### Vue 2 → React
-| Vue 2 | React |
-|---|---|
-| `@click="save"` | `onClick={save}` |
-| `@click="remove(item.id)"` | `onClick={() => { remove(item.id) }}` |
-| `@click.stop="..."` | `e.stopPropagation()` усередині обробника |
-| `@submit.prevent="save"` | `onSubmit={e => { e.preventDefault(); save() }}` |
-| `@keyup.enter="send"` | `onKeyUp={e => { if (e.key === 'Enter') send() }}` |
-| `$emit('delete', id)` | виклик prop `onDelete(id)` |
+### Модель мислення
+Модифікаторів подій немає: усе робиться звичайним JS в обробнику (`e.stopPropagation()`, `e.preventDefault()`, перевірка `e.key`). Немає й окремої системи подій компонентів: «подія» дитини — це просто функція з props, яку дитина викликає (`onDelete(id)`).
 
-**Різниця в мисленні.** Модифікаторів немає: усе, що Vue робив директивою, у React — звичайний JS в обробнику. Немає й системи подій компонентів: «подія» дитини — це просто функція з props.
-
-### Пастки Vue-розробника
-1. `onClick={remove(id)}` — у Vue `@click="remove(id)"` працює, бо Vue сам обгортає вираз у функцію. У React це виклик під час рендеру.
+### Типові пастки
+1. `onClick={remove(id)}` — це виклик під час рендеру, а не обробник. Правильно: `onClick={() => { remove(id) }}`.
 2. Забутий `preventDefault()` у `onSubmit`: сторінка перезавантажується, стан зникає.
 3. `<button>` без `type` всередині форми за замовчуванням має `type="submit"` і відправляє форму. Кнопкам, які не відправляють форму, завжди пиши `type="button"`.
 
@@ -498,7 +454,7 @@ export function ReviewItem({ review, onDelete }: ReviewItemProps) {
 ```
 Те саме з `NaN` і з довжиною масиву (`items.length && ...`). Наш ESLint це ловить: правило `react-x/no-leaked-conditional-rendering` («Potential leaked value ...»). Зі стрічками `&&` безпечний (`''` не рендериться), але правило може попросити явного порівняння, і це нормально.
 
-**Vue 2:** `v-if="count"` приводить до boolean сам. У JSX `&&` повертає саме значення лівої частини.
+Чому так: JSX нічого не приводить до boolean, а `&&` повертає саме значення лівої частини.
 
 Документація: https://react.dev/learn/conditional-rendering#logical-and-operator-
 
@@ -530,9 +486,6 @@ export function ReviewItem({ review, onDelete }: ReviewItemProps) {
 - Індекс допустимий лише для статичного списку, який ніколи не змінює порядок і склад.
 - **Не генеруй ключ під час рендеру** (`key={crypto.randomUUID()}`, `Math.random()`): кожен рендер дасть новий ключ, і React щоразу перестворюватиме всі елементи з їхнім станом.
 - **Звідки брати `id` для нових елементів**: з сервера; `crypto.randomUUID()` (рядок) **у момент створення** об'єкта в обробнику; або числовий лічильник «максимальний id + 1». Лічильник рахуй з актуального стану (`prev` в оновлювачі), інакше кілька додавань поспіль отримають однаковий `id` (розділ 3). Однакові ключі React покаже в консолі: «Encountered two children with the same key».
-
-### Vue 2 → React
-Ідея та сама: `:key` у `v-for` у Vue ламається від індексу так само. У React це помітніше, бо списки компонентів з власним станом трапляються частіше.
 
 Документація: https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key
 
@@ -612,19 +565,14 @@ return (
 ### 8.5. Некеровані поля (коротко)
 `<input defaultValue="..." />` без `value`: значення живе в DOM, React задає лише початкове. Читають його з `FormData` або через ref. Детально на Дні 3 (як API компонента), Дні 6 (refs) і Дні 13 (форми з Actions).
 
-### Vue 2 → React
-| Vue 2 | React |
-|---|---|
-| `v-model="email"` | `value={email}` + `onChange={e => { setEmail(e.target.value) }}` |
-| `v-model.trim` | `.trim()` вручну (зазвичай при відправці) |
-| `v-model.number` | `Number(e.target.value)` вручну |
-| `v-model.lazy` | прямого аналога немає: `onBlur` замість `onChange` |
-| `v-model` на checkbox | `checked` + `e.target.checked` |
-| `<select v-model="size">` | `<select value={size} onChange={...}>` |
+### Модель мислення
+Двостороннього зв'язування немає, потік **односпрямований**: стан → `value` → DOM; введення → `onChange` → сеттер → новий стан → новий рендер. Синхронізацію пишеш ти, зате вона явна і в неї можна вклинитись:
+- обрізати пробіли — `.trim()` вручну (зазвичай при відправці);
+- отримати число — `Number(e.target.value)`;
+- checkbox — `checked` + `e.target.checked`, а не `value`;
+- `<select>` — так само `value` + `onChange`.
 
-**Різниця в мисленні.** `v-model` — двостороннє зв'язування: DOM і дані синхронізує Vue. У React потік **односпрямований**: стан → `value` → DOM; введення → `onChange` → сеттер → новий стан → новий рендер. Синхронізацію пишеш ти, зате вона явна і в неї можна вклинитись.
-
-### Пастки Vue-розробника
+### Типові пастки
 **1. `value` без `onChange`.** Поле стає «замороженим»: React повертає в нього значення зі стану після кожного натискання. У консолі попередження: «You provided a `value` prop to a form field without an `onChange` handler».
 ```tsx
 <input value={name} />                                       // ❌ нічого не ввести
@@ -638,17 +586,17 @@ return (
 
 ---
 
-## Підсумок: Vue 2 → React
-| Vue 2 | React |
+## Підсумок
+| Що потрібно | Як у React |
 |---|---|
-| `data() { return { x: 0 } }` | `const [x, setX] = useState(0)` |
-| `this.x = 5` (змінюється одразу) | `setX(5)` (нове значення в наступному рендері) |
-| `this.x++` тричі = +3 | `setX(x + 1)` тричі = +1; `setX(p => p + 1)` тричі = +3 |
-| `this.items.push(i)` | `setItems(prev => [...prev, i])` |
-| `this.items.splice(idx, 1)` | `setItems(prev => prev.filter(...))` |
-| `this.$set(arr, i, v)` / `item.done = true` | `setItems(prev => prev.map(...))` з новим об'єктом |
-| `computed` | вираз у тілі компонента |
-| `@click.stop` / `@submit.prevent` | `e.stopPropagation()` / `e.preventDefault()` |
-| `$emit('delete', id)` | `onDelete(id)` — функція з props |
-| `v-model` | `value` + `onChange` |
-| `:key="item.id"` | `key={item.id}`, не індекс |
+| локальний стан | `const [x, setX] = useState(0)` |
+| оновити стан | `setX(5)`: нове значення буде в наступному рендері |
+| кілька оновлень поспіль | `setX(x + 1)` тричі = +1; `setX(p => p + 1)` тричі = +3 |
+| додати в масив | `setItems(prev => [...prev, i])` |
+| видалити з масиву | `setItems(prev => prev.filter(...))` |
+| змінити елемент | `setItems(prev => prev.map(...))` з новим об'єктом |
+| похідні дані | вираз у тілі компонента |
+| зупинити спливання / дію за замовчуванням | `e.stopPropagation()` / `e.preventDefault()` |
+| повідомити батька | `onDelete(id)` — функція з props |
+| поле форми | `value` + `onChange` (керований інпут) |
+| ключ списку | `key={item.id}`, не індекс |
