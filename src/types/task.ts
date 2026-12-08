@@ -19,3 +19,6 @@ export interface TaskFormHandle {
 export interface TaskListHandle {
 	scrollToTask: (id: number) => void
 }
+
+export type FetchState<T> =
+	{ status: 'loading' } | { status: 'success'; data: T } | { status: 'error'; message: string }

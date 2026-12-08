@@ -256,7 +256,7 @@ taskflow/src/
    Property 'id' is missing in type '{ type: "toggled"; }' but required in type '{ type: "toggled"; id: number; }'.
    ```
    Поверни `id`.
-3. **StrictMode і чистота (тимчасово):** першим рядком `tasksReducer` додай `console.log('reducer:', action.type)`. Клікни по чекбоксу: у консолі **два** рядки `reducer: toggled`. «Додати 3 демо-задачі»: **шість** рядків `reducer: added`, а задач додалося рівно **три**. З React DevTools другий рядок кожної пари може бути сірим. Чому так, пояснює теорія 4.5. Прибери `console.log`.
+3. **StrictMode і чистота (тимчасово):** першим рядком `tasksReducer` додай `console.log('reducer:', action.type)`. Клікни по чекбоксу: у консолі **два** рядки `reducer: toggled`. «Додати 3 демо-задачі»: **шість** рядків `reducer: added`, а задач додалося рівно **три**. Колір рядків не важливий: обидва можуть бути звичайними (сірими другий рядок робить лише React DevTools, і не для всіх викликів). Чому так, пояснює теорія 4.5. Прибери `console.log`.
 
 ### Крок 5. `useOnlineStatus` і бейдж «Офлайн» у `Header`
 **Загальна задача:** перший `useSyncExternalStore`. Джерело — браузер (`navigator.onLine`), а про зміни він повідомляє подіями `online` і `offline` на `window`. `Header` показує бейдж «Офлайн», коли мережі немає (теорія 6, 8).

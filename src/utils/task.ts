@@ -27,3 +27,6 @@ export const isTask = (value: unknown): value is Task => {
 		(!('assignee' in value) || typeof value.assignee === 'string')
 	)
 }
+export const isTaskList = (value: unknown): value is Task[] => {
+	return Array.isArray(value) && value.every(isTask)
+}
