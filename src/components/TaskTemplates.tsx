@@ -1,21 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from './ui'
-import { fetchTemplates } from '../api/templates'
-import type { NewTask, TemplateCategory } from '../types/task'
+import type { FetchState, NewTask, TemplateCategory } from '../types/task'
 import './TaskTemplates.css'
+import { useFetch } from '../hooks/'
+import { fetchTemplates } from '../api/templates'
 
 interface TaskTemplatesProps {
 	onAdd: (task: NewTask) => void
 }
 interface RenderStatusTemplateProps {
 	onAdd: (task: NewTask) => void
-	state: TemplatesState
+	state: FetchState<NewTask[]>
 }
 
-type TemplatesState =
-	| { status: 'loading' }
-	| { status: 'success'; templates: NewTask[] }
-	| { status: 'error'; message: string }
 interface TemplateCategoryOption {
 	value: TemplateCategory
 	label: string
@@ -51,7 +48,7 @@ function RenderStatusTemplate({ state, onAdd }: RenderStatusTemplateProps) {
 
 	return (
 		<ul className="task-templates__list">
-			{state.templates.map(({ title, priority }) => {
+			{state.data.map(({ title, priority }) => {
 				return (
 					<li key={title} className="task-templates__item">
 						<span className="task-templates__item-title">{title}</span>
@@ -75,29 +72,7 @@ function RenderStatusTemplate({ state, onAdd }: RenderStatusTemplateProps) {
 
 export default function TaskTemplates({ onAdd }: TaskTemplatesProps) {
 	const [category, setCategory] = useState<TemplateCategory>('frontend')
-	const [state, setState] = useState<TemplatesState>({ status: 'loading' })
-
-	const handleSelectCategory = (next: TemplateCategory) => {
-		if (category === next) return
-		setCategory(next)
-		setState({ status: 'loading' })
-	}
-	useEffect(() => {
-		const controller = new AbortController()
-		fetchTemplates(category, controller.signal)
-			.then((templates) => {
-				if (controller.signal.aborted) return
-				setState({ status: 'success', templates })
-			})
-			.catch((err: unknown) => {
-				if (controller.signal.aborted) return
-				const message = err instanceof Error ? err.message : 'Невідома помилка'
-				setState({ status: 'error', message })
-			})
-		return () => {
-			controller.abort()
-		}
-	}, [category])
+	const state = useFetch(category, (signal) => fetchTemplates(category, signal))
 
 	return (
 		<section className="task-templates" aria-labelledby="task-templates-title">
@@ -117,7 +92,7 @@ export default function TaskTemplates({ onAdd }: TaskTemplatesProps) {
 							pressed={isChoseCategory}
 							key={value}
 							onClick={() => {
-								handleSelectCategory(value)
+								setCategory(value)
 							}}
 						>
 							{label}

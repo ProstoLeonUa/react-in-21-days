@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
 	EditTaskForm,
 	Header,
@@ -9,20 +9,26 @@ import {
 	TaskTemplates,
 } from './components'
 import { Button, Modal } from './components/ui'
-import { getNextId, loadTasks, saveTasks } from './utils'
+import { getNextId, isTaskList } from './utils'
 import type { NewTask, TaskFilter, Task, TaskFormHandle, TaskListHandle } from './types/task'
 import { demoTasks, mockTasks } from './data'
 import './App.css'
 import { flushSync } from 'react-dom'
+import { tasksReducer, type TaskAction } from './reducers/tasksReducer'
+import { useHotKey, useLocalStorage } from './hooks/'
 
+const TASKS_STORAGE_KEY = 'taskflow:tasks'
 export default function App() {
-	const [tasks, setTasks] = useState(loadTasks)
+	const [tasks, setTasks] = useLocalStorage(TASKS_STORAGE_KEY, mockTasks, isTaskList)
 	const [filter, setFilter] = useState<TaskFilter>('all')
 	const [editingTaskId, setEditingTaskId] = useState<number | null>(null)
 	const [isCreateOpen, setIsCreateOpen] = useState(false)
 	const taskFormRef = useRef<TaskFormHandle>(null)
 	const taskListRef = useRef<TaskListHandle>(null)
 
+	const dispatch = (action: TaskAction) => {
+		setTasks((current) => tasksReducer(current, action))
+	}
 	const editingTask = tasks.find((task) => task.id === editingTaskId) ?? null
 	const visibleTasks = tasks.filter((task) => {
 		switch (filter) {
@@ -42,33 +48,14 @@ export default function App() {
 			? visibleTasks[editingIndex + 1]
 			: null
 	const addTask = (newTask: NewTask) => {
-		setTasks((current) => {
-			return [
-				...current,
-				{
-					...newTask,
-					done: false,
-					id: getNextId(current),
-				},
-			]
-		})
+		dispatch({ type: 'added', task: newTask })
 	}
 	const handleToggle = (id: number) => {
-		setTasks((current) => {
-			return current.map((task) => {
-				if (id === task.id) {
-					return {
-						...task,
-						done: !task.done,
-					}
-				}
-				return task
-			})
-		})
+		dispatch({ type: 'toggled', id })
 	}
 
 	const handleDelete = (id: number) => {
-		setTasks((current) => current.filter((task) => id !== task.id))
+		dispatch({ type: 'deleted', id })
 	}
 
 	const handleAddDemo = () => {
@@ -81,17 +68,7 @@ export default function App() {
 		setEditingTaskId(null)
 	}
 	const handleSaveTask = (id: number, changes: NewTask) => {
-		setTasks((current) => {
-			return current.map((task) => {
-				if (task.id === id) {
-					return {
-						...task,
-						...changes,
-					}
-				}
-				return task
-			})
-		})
+		dispatch({ type: 'edited', id, changes })
 		handleCloseEdit()
 	}
 
@@ -105,7 +82,7 @@ export default function App() {
 		taskListRef.current?.scrollToTask(newId)
 	}
 	const handleReset = () => {
-		setTasks(mockTasks)
+		dispatch({ type: 'reset' })
 	}
 	const openCreate = () => {
 		// eslint-disable-next-line react-dom/no-flush-sync -- форма має бути в DOM до focusTitle()
@@ -114,35 +91,11 @@ export default function App() {
 		})
 		taskFormRef.current?.focusTitle()
 	}
-	useEffect(() => {
-		saveTasks(tasks)
-	}, [tasks])
-
-	const onHotkey = useEffectEvent((e: KeyboardEvent) => {
-		const isElement =
-			e.target instanceof HTMLInputElement ||
-			e.target instanceof HTMLTextAreaElement ||
-			e.target instanceof HTMLSelectElement
-
-		if (
-			e.ctrlKey ||
-			e.metaKey ||
-			e.altKey ||
-			e.repeat ||
-			isElement ||
-			editingTaskId !== null ||
-			e.code !== 'KeyN'
-		)
-			return
+	useHotKey('KeyN', (e) => {
+		if (editingTask !== null) return
 		e.preventDefault()
 		openCreate()
 	})
-	useEffect(() => {
-		window.addEventListener('keydown', onHotkey)
-		return () => {
-			window.removeEventListener('keydown', onHotkey)
-		}
-	}, [])
 
 	return (
 		<main className="container">
