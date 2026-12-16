@@ -50,3 +50,12 @@
 	border-radius: 50%;
 	background: var(--color-warning);
 }
+
+/* День 8: права частина шапки — статус мережі і перемикач теми (ThemeToggle) в ряд.
+   Перемикач стоїть останнім, тож бейдж «Офлайн» з'являється зліва від нього і не зсуває кнопку */
+.app-header__actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--space-3);
+}

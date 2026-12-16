@@ -9,26 +9,23 @@ import {
 	TaskTemplates,
 } from './components'
 import { Button, Modal } from './components/ui'
-import { getNextId, isTaskList } from './utils'
+import { getNextId } from './utils'
 import type { NewTask, TaskFilter, Task, TaskFormHandle, TaskListHandle } from './types/task'
-import { demoTasks, mockTasks } from './data'
+import { demoTasks } from './data'
 import './App.css'
 import { flushSync } from 'react-dom'
-import { tasksReducer, type TaskAction } from './reducers/tasksReducer'
-import { useHotKey, useLocalStorage } from './hooks/'
+import { useHotKey } from './hooks/'
+import { useTasks, useTasksDispatch, TaskEditorContext } from './context'
 
-const TASKS_STORAGE_KEY = 'taskflow:tasks'
 export default function App() {
-	const [tasks, setTasks] = useLocalStorage(TASKS_STORAGE_KEY, mockTasks, isTaskList)
+	const tasks = useTasks()
+	const dispatch = useTasksDispatch()
 	const [filter, setFilter] = useState<TaskFilter>('all')
 	const [editingTaskId, setEditingTaskId] = useState<number | null>(null)
 	const [isCreateOpen, setIsCreateOpen] = useState(false)
 	const taskFormRef = useRef<TaskFormHandle>(null)
 	const taskListRef = useRef<TaskListHandle>(null)
 
-	const dispatch = (action: TaskAction) => {
-		setTasks((current) => tasksReducer(current, action))
-	}
 	const editingTask = tasks.find((task) => task.id === editingTaskId) ?? null
 	const visibleTasks = tasks.filter((task) => {
 		switch (filter) {
@@ -52,10 +49,6 @@ export default function App() {
 	}
 	const handleToggle = (id: number) => {
 		dispatch({ type: 'toggled', id })
-	}
-
-	const handleDelete = (id: number) => {
-		dispatch({ type: 'deleted', id })
 	}
 
 	const handleAddDemo = () => {
@@ -109,14 +102,11 @@ export default function App() {
 					+ Нова задача (N)
 				</Button>
 			</div>
-			<TaskList
-				ref={taskListRef}
-				tasks={visibleTasks}
-				onToggle={handleToggle}
-				onDelete={handleDelete}
-				onEdit={setEditingTaskId}
-			/>
-			<TaskTemplates onAdd={addTask} />
+			<TaskEditorContext value={setEditingTaskId}>
+				<TaskList ref={taskListRef} tasks={visibleTasks} />
+			</TaskEditorContext>
+
+			<TaskTemplates />
 			{isCreateOpen ? (
 				<Modal
 					onClose={() => {

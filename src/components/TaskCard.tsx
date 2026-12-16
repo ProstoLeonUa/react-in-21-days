@@ -1,15 +1,15 @@
 import { Button, Card } from './ui'
 import type { Task } from '../types/task'
 import './TaskCard.css'
+import { useTasksDispatch, useOpenTaskEditor } from '../context'
 
 interface TaskCardProps {
 	task: Task
-	onToggle: (id: number) => void
-	onDelete: (id: number) => void
-	onEdit: (id: number) => void
 }
 
-export default function TaskCard({ task, onToggle, onDelete, onEdit }: TaskCardProps) {
+export default function TaskCard({ task }: TaskCardProps) {
+	const dispatch = useTasksDispatch()
+	const openTaskEditor = useOpenTaskEditor()
 	const { title, done, priority, assignee, id } = task
 	const titleClassName = ['task-card__title', done && 'task-done'].filter(Boolean).join(' ')
 	return (
@@ -20,7 +20,7 @@ export default function TaskCard({ task, onToggle, onDelete, onEdit }: TaskCardP
 					type="checkbox"
 					className="task-card__checkbox"
 					onChange={() => {
-						onToggle(id)
+						dispatch({ type: 'toggled', id })
 					}}
 					aria-label={`Виконано: ${title}`}
 				/>
@@ -33,7 +33,7 @@ export default function TaskCard({ task, onToggle, onDelete, onEdit }: TaskCardP
 					ariaLabel={`Редагувати задачу: ${title}`}
 					size="sm"
 					onClick={() => {
-						onEdit(id)
+						openTaskEditor(id)
 					}}
 				>
 					Редагувати
@@ -42,7 +42,7 @@ export default function TaskCard({ task, onToggle, onDelete, onEdit }: TaskCardP
 					variant="danger"
 					size="sm"
 					onClick={() => {
-						onDelete(id)
+						dispatch({ type: 'deleted', id })
 					}}
 					ariaLabel={`Видалити задачу: ${title}`}
 				>

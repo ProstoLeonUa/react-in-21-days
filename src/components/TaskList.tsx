@@ -5,13 +5,10 @@ import { useImperativeHandle, useRef, type Ref } from 'react'
 
 interface TaskListProps {
 	tasks: Task[]
-	onToggle: (id: number) => void
-	onDelete: (id: number) => void
-	onEdit: (id: number) => void
 	ref?: Ref<TaskListHandle>
 }
 
-export default function TaskList({ tasks, onToggle, onDelete, onEdit, ref }: TaskListProps) {
+export default function TaskList({ tasks, ref }: TaskListProps) {
 	const itemsRef = useRef(new Map<number, HTMLElement>())
 	useImperativeHandle(ref, () => {
 		return {
@@ -36,11 +33,8 @@ export default function TaskList({ tasks, onToggle, onDelete, onEdit, ref }: Tas
 	return (
 		<ul className="task-list">
 			{tasks.map((task) => (
-				<li
-					key={task.id}
-					ref={(node) => handleRef(node, task.id)}
-				>
-					<TaskCard onEdit={onEdit} task={task} onToggle={onToggle} onDelete={onDelete} />
+				<li key={task.id} ref={(node) => handleRef(node, task.id)}>
+					<TaskCard task={task} />
 				</li>
 			))}
 		</ul>

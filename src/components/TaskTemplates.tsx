@@ -4,12 +4,9 @@ import type { FetchState, NewTask, TemplateCategory } from '../types/task'
 import './TaskTemplates.css'
 import { useFetch } from '../hooks/'
 import { fetchTemplates } from '../api/templates'
+import { useTasksDispatch } from '../context'
 
-interface TaskTemplatesProps {
-	onAdd: (task: NewTask) => void
-}
 interface RenderStatusTemplateProps {
-	onAdd: (task: NewTask) => void
 	state: FetchState<NewTask[]>
 }
 
@@ -36,7 +33,8 @@ const TEMPLATE_CATEGORY_OPTIONS: TemplateCategoryOption[] = [
 	},
 ]
 
-function RenderStatusTemplate({ state, onAdd }: RenderStatusTemplateProps) {
+function RenderStatusTemplate({ state }: RenderStatusTemplateProps) {
+	const dispatch = useTasksDispatch()
 	if (state.status === 'loading')
 		return <p className="task-templates__message">Завантаження шаблонів…</p>
 	if (state.status === 'error')
@@ -53,10 +51,9 @@ function RenderStatusTemplate({ state, onAdd }: RenderStatusTemplateProps) {
 					<li key={title} className="task-templates__item">
 						<span className="task-templates__item-title">{title}</span>
 						<span className="badge">{priority}</span>
-						{/* ariaLabel: "Додати шаблон: " + title; onClick: onAdd з шаблоном */}
 						<Button
 							onClick={() => {
-								onAdd({ title, priority })
+								dispatch({ type: 'added', task: { title, priority } })
 							}}
 							size="sm"
 							ariaLabel={`Додати шаблон: ${title}`}
@@ -70,7 +67,7 @@ function RenderStatusTemplate({ state, onAdd }: RenderStatusTemplateProps) {
 	)
 }
 
-export default function TaskTemplates({ onAdd }: TaskTemplatesProps) {
+export default function TaskTemplates() {
 	const [category, setCategory] = useState<TemplateCategory>('frontend')
 	const state = useFetch(category, (signal) => fetchTemplates(category, signal))
 
@@ -100,7 +97,7 @@ export default function TaskTemplates({ onAdd }: TaskTemplatesProps) {
 					)
 				})}
 			</div>
-			<RenderStatusTemplate state={state} onAdd={onAdd} />
+			<RenderStatusTemplate state={state} />
 		</section>
 	)
 }

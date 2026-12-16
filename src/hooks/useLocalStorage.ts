@@ -20,6 +20,17 @@ const parseStoredValue = <T>(
 		return fallback
 	}
 }
+export const writeStoredValue = <T>(
+	key: string,
+	initialValue: T,
+	isValid: (value: unknown) => value is T,
+	action: SetStateAction<T>,
+): void => {
+	const current = parseStoredValue(localStorage.getItem(key), initialValue, isValid)
+	const next = action instanceof Function ? action(current) : action
+	localStorage.setItem(key, JSON.stringify(next))
+	window.dispatchEvent(new StorageEvent('storage', { key }))
+}
 export default function useLocalStorage<T>(
 	key: string,
 	initialValue: T,
@@ -29,10 +40,7 @@ export default function useLocalStorage<T>(
 	const value = parseStoredValue(raw, initialValue, isValid)
 
 	const setValue = (action: SetStateAction<T>) => {
-		const current = parseStoredValue(localStorage.getItem(key), initialValue, isValid)
-		const next = action instanceof Function ? action(current) : action
-		localStorage.setItem(key, JSON.stringify(next))
-		window.dispatchEvent(new StorageEvent('storage', { key }))
+		writeStoredValue(key, initialValue, isValid, action)
 	}
 	return [value, setValue]
 }

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/global.css'
+import { TasksProvider, ThemeProvider } from './context'
 import App from './App'
 
 const rootElement = document.getElementById('root')
@@ -9,6 +10,10 @@ if (rootElement == null) {
 }
 createRoot(rootElement).render(
 	<StrictMode>
-		<App />
+		<ThemeProvider>
+			<TasksProvider>
+				<App />
+			</TasksProvider>
+		</ThemeProvider>
 	</StrictMode>,
 )
